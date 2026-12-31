@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<title>INVENTORY PT. SUMARAJA INDAH (PROJECT H2-05)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef1f0;--card:#fff;--ink:#14302c;--mut:#5d716d;--line:#d8e0de;--acc:#f2b705;--bad:#b83a26;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1a18;--card:#162623;--ink:#e6efed;--mut:#94aaa5;--line:#2a3f3b;--bad:#ff8a73;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1a18;--card:#162623;--ink:#e6efed;--mut:#94aaa5;--line:#2a3f3b;--bad:#ff8a73;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:20px 16px}h1{font-size:1.35rem;margin:0}h2{font-size:1.05rem;margin:0 0 10px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;border-bottom:1px solid var(--line)}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
+button{cursor:pointer;font-weight:600}nav button{border:0;border-bottom:4px solid transparent;border-radius:0;background:none}
+nav [aria-current]{border-color:var(--acc)}.pri{background:var(--acc);border-color:var(--acc);color:#14302c}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.row>*{flex:1 1 150px}
+label{display:block;font-size:.85rem;color:var(--mut)}label>*{display:block;width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.stats .box{margin:0}.stats b{display:block;font-size:1.8rem}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+th{font-size:.85rem;color:var(--mut)}.bad{color:var(--bad);font-weight:700}#msg{color:var(--mut)}
+[hidden]{display:none!important}#msg{position:fixed;z-index:20;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;padding:14px 16px;border-radius:10px;background:#14302c;color:#fff;font-weight:600;border:2px solid var(--acc)}
+#msg:empty{display:none}#msg.ok{background:#1f7a54;border-color:#1f7a54}#msg.gagal{background:#a52f1e;border-color:#a52f1e}</style></head><body><main>
+<h1>INVENTORY PT. SUMARAJA INDAH (PROJECT H2-05)</h1>
+<form id="login" class="box row" hidden><input name="u" placeholder="User ID" aria-label="User ID" required><input name="p" type="password" placeholder="Password" aria-label="Password" required><button class="pri">Masuk</button></form><button id="keluar" hidden>Keluar akun</button>
+<nav id="nav"></nav><div id="msg" role="status"></div><div id="view"></div>
+</main><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const LOG=[],log=t=>(LOG.unshift([new Date().toLocaleString('id-ID'),user+': '+t]),LOG.length=Math.min(LOG.length,1000));
+const rinci=t=>t.tgl+' '+t.jenis+' - '+t.items.map(([i,n])=>B[i][1]+' '+n+' '+B[i][3]).join(', ')+(t.sj?' (SJ '+t.sj+')':'');
+async function excel(){
+const j=rj.value,k=rk.value,g=rg.value,it=ri.value,a=dari.value,z=sampai.value;
+if(a&&z&&a>z)return msg.textContent='Tanggal awal harus sebelum tanggal akhir.';
+const pil=B.map((b,i)=>[b,i]).filter(([b,i])=>!b[7]&&(!k||b[2]===k)&&(!g||b[5]===g)&&(it===''||i===+it));
+try{
+const kepala=j=>[['INVENTORY PT. SUMARAJA INDAH (PROJECT H2-05)'],[j],['Kategori: '+(k||'Semua')+' | Gudang: '+(g||'Semua')+' | Item: '+(it===''?'Semua':B[it][1])],[]];
+const wb=XLSX.utils.book_new(),lembar=(n,isi)=>{const ws=XLSX.utils.aoa_to_sheet(isi);ws['!cols']=[16,26,18,16,14,12,22,10,12].map(wch=>({wch}));XLSX.utils.book_append_sheet(wb,ws,n)};
+if(!j||j==='Stok')lembar('Rekap Stok',[...kepala('Rekap stok saat ini'),['Kode','Nama','Kategori','Gudang','Masuk','Keluar','Sisa','Satuan','Status'],...pil.map(([b,i])=>[b[0],b[1],b[2],b[5],...['Masuk','Keluar'].map(x=>T.filter(t=>t.jenis===x).reduce((s,t)=>s+t.items.reduce((q,[id,n])=>q+(id===i?n:0),0),0)),stok(i),b[3],stok(i)>0?'Tersedia':'Habis'])]);
+if(j!=='Stok')lembar(j==='Masuk'?'Barang Masuk':j==='Keluar'?'Barang Keluar':'Keluar Masuk',[...kepala('Periode '+(a||'awal')+' s.d. '+(z||'akhir')),['Tanggal','Nama','Kategori','Gudang','Jenis','Jumlah','Surat jalan'],...T.filter(t=>(j!=='Masuk'&&j!=='Keluar'||t.jenis===j)&&(!a||t.tgl>=a)&&(!z||t.tgl<=z)).sort((x,y)=>x.tgl.localeCompare(y.tgl)).flatMap(t=>t.items.filter(([i])=>pil.some(p=>p[1]===i)).map(([i,n])=>[t.tgl,B[i][1],B[i][2],B[i][5],t.jenis,n,t.sj||'-']))]);
+XLSX.writeFile(wb,'laporan-'+({Stok:'stok',KM:'keluar-masuk',Masuk:'barang-masuk',Keluar:'barang-keluar'}[j]||'inventory')+'.xlsx');
+log('Export laporan Excel');msg.textContent='Laporan diunduh.';render();
+}catch(e){msg.textContent='Laporan belum tersimpan. Coba lagi.'}}
+const G=[],B=[],T=[];const add=(tgl,jenis,sj,items)=>T.push({tgl,jenis,sj,items});
+const hari=()=>new Date().toLocaleDateString('sv');
+let eb=null,et=null,yakin='';
+const aksi=(k,i)=>`<button type="button" data-e${k}="${i}">Edit</button> <button type="button" data-h="${k}${i}">${yakin===k+i?'Yakin hapus?':'Hapus'}</button>`;
+const minus=()=>B.some((b,i)=>!b[7]&&stok(i)<0);
+let tab='Dashboard',gd='',q='',baris=1;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const stok=i=>T.reduce((a,t)=>{for(const[b,n]of t.items)if(b===i)a+=t.jenis==='Masuk'?n:-n;return a},0);
+const pilih=()=>B.map((b,i)=>[b,i]).filter(([b])=>!b[7]&&(!gd||b[5]===gd));
+const sjAda=t=>t.sj&&t.items.some(([i])=>!gd||B[i][5]===gd);
+const opt=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+const table=(h,r)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(c=>`<tr>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const filter=()=>`<label>Letak gudang<select id="gd"><option value="">Semua gudang</option>${opt(G,gd)}</select></label>`;
+const riwayat=()=>table(['Tanggal','Jenis','Barang (letak)','Surat jalan','Aksi'],T.filter(t=>t.items.some(([i])=>!gd||B[i][5]===gd)).sort((a,b)=>b[6].localeCompare(a.tgl)).map(t=>[t.tgl,t.jenis,t.items.filter(([i])=>!gd||B[i][5]===gd).map(([i,n])=>`${esc(B[i][1])}: ${n} ${B[i][3]} (${esc(B[i][5])})`).join('<br>'),t.sj?esc(t.sj):'-',aksi('t',T.indexOf(t))]));
+const daftar=()=>table(['Tanggal','Kode','Nama','Kategori','Letak gudang','Sisa','Satuan','Aksi'],B.map((b,i)=>[b,i]).filter(([b])=>!b[7]&&b.join(' ').toLowerCase().includes(q)).map(([b,i])=>[b[6],b[0],b[1],b[2],`<select class="letak" data-i="${i}" aria-label="Letak ${esc(b[1])}">${opt(G,b[5])}</select>`,`<b>${stok(i)}</b>`,b[3],aksi('b',i)]));
+const item=n=>`<div class="row item"><label>Barang/alat ${n}<select class="b">${B.map((b,i)=>b[7]?'':`<option value="${i}">${b[0]} - ${b[1]} (${b[5]}, sisa ${stok(i)})</option>`).join('')}</select></label><label>Jumlah<input class="n" type="number" min="1" step="1" required></label></div>`;
+let token='',user='',versi=0,asli='',sibuk=false;
+try{token=sessionStorage.getItem('t')||'';user=sessionStorage.getItem('u')||''}catch(e){}
+const snap=()=>JSON.stringify({G,B,T,LOG});
+const muatkan=j=>{const d=JSON.parse(j);[[G,d.G],[B,d.B],[T,d.T],[LOG,d.LOG]].forEach(([a,x])=>{a.length=0;a.push(...(x||[]))})};
+const tampil=()=>{login.hidden=!!token;keluar.hidden=nav.hidden=view.hidden=!token};
+function sesi(t,u){token=t;user=u;try{sessionStorage.setItem('t',t);sessionStorage.setItem('u',u)}catch(e){}tampil()}
+async function api(isi){
+const batas=new Promise((_,no)=>setTimeout(()=>no(new Error('koneksi terlalu lama')),20000));
+const r=await Promise.race([batas,fetch('/api/inventori',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,...isi})})]);
+const h=await r.json().catch(()=>({pesan:'Server error '+r.status}));
+if(!r.ok){if(r.status===401&&isi.aksi!=='login')sesi('','');throw new Error(h.pesan)}return h}
+async function muat(){try{const h=await api({aksi:'muat'});muatkan(JSON.stringify(h.data));versi=h.versi;asli=snap();render();return true}catch(e){msg.textContent=e.message;return false}}
+const notif=(t,k='')=>{msg.textContent=t;msg.className=k};
+for(const ev of ['click','change','submit'])document.addEventListener(ev,e=>{if(!sibuk&&(ev!=='click'||e.target.closest('button,#msg')))notif('')},true);
+async function simpan(){const calon=snap();muatkan(asli);sibuk=true;draw();nav.inert=view.inert=true;
+await null;const pesan=msg.textContent||'Perubahan disimpan.';notif('Menyimpan ke database, jangan tutup halaman...');
+const sukses=()=>notif('\u2714 MASUK DATABASE ('+new Date().toLocaleTimeString('id-ID')+'): '+pesan,'ok');
+try{const h=await api({aksi:'simpan',data:JSON.parse(calon),versi});muatkan(calon);asli=calon;versi=h.versi;draw();sukses()}
+catch(e){const baru=JSON.stringify(JSON.parse(calon).LOG[0]);
+if(!await muat()){draw();notif('\u2716 BELUM TERKONFIRMASI ('+e.message+'). Data tidak ditampilkan. Setelah internet normal, muat ulang halaman dan cek sebelum input lagi.','gagal')}
+else if(JSON.stringify(LOG[0])===baru)sukses();
+else notif('\u2716 TIDAK MASUK DATABASE ('+e.message+'). Silakan input ulang.','gagal')}
+sibuk=false;nav.inert=view.inert=false}
+function render(){if(!sibuk&&asli&&snap()!==asli)return simpan();draw();isi()}
+function isi(){
+if(tab==='Barang/Alat'&&eb!==null){const b=B[eb],f=fb.elements;[['kode',b[0]],['nama',b[1]],['kat',b[2]],['sat',b[3]],['gudang',b[5]],['tgl',b[6]]].forEach(([k,v])=>f[k].value=v);
+f.awal.required=false;f.awal.closest('label').hidden=true;fb.querySelector('h2').textContent='Edit '+b[1];fb.querySelector('.pri').textContent='Simpan perubahan';fb.insertAdjacentHTML('beforeend',' <button type="button" id="batal">Batal</button>')}
+if(tab==='Keluar Masuk'&&et!==null){const t=T[et],f=ft.elements;f.tgl.value=t.tgl;f.jenis.value=t.jenis;f.sj.value=t.sj;
+items.innerHTML=t.items.map((x,n)=>item(n+1)).join('');baris=t.items.length;[...items.children].forEach((r,n)=>{r.querySelector('.b').value=t.items[n][0];r.querySelector('.n').value=t.items[n][1]});
+ft.querySelector('h2').textContent='Edit transaksi';ft.querySelector('.pri').textContent='Simpan perubahan';ft.insertAdjacentHTML('beforeend',' <button type="button" id="batal">Batal</button>')}}
+function hapus(k){
+if(yakin!==k){yakin=k;return render()}
+const i=+k.slice(1),lama=T.slice();
+if(k[0]==='g'){yakin='';if(B.some(b=>!b[7]&&b[5]===G[i])){render();msg.textContent='Gudang masih berisi barang, pindahkan dulu.';return}log('Hapus gudang: '+G[i]);G.splice(i,1);render();return}let pesan='Data dihapus.';
+const catat=k[0]==='t'?'Hapus transaksi: '+rinci(T[i]):'Hapus barang: '+B[i][1]+', jumlah dihapus '+stok(i)+' '+B[i][3];
+if(k[0]==='t'){T.splice(i,1);if(minus()){T.splice(0,T.length,...lama);pesan='Tidak bisa dihapus karena stok akan minus.'}}
+else{B[i][7]=true;T.splice(0,T.length,...lama.map(t=>({...t,items:t.items.filter(x=>x[0]!==i)})).filter(t=>t.items.length))}
+yakin='';eb=et=null;if(pesan==='Data dihapus.')log(catat);render();msg.textContent=pesan}
+function draw(){
+nav.innerHTML=['Dashboard','Barang/Alat','Keluar Masuk','Gudang','Laporan','Log Aktivitas'].map(t=>`<button data-tab="${t}" ${t===tab?'aria-current="page"':''}>${t}</button>`).join('');
+if(tab==='Dashboard'){
+const habis=pilih().filter(([b,i])=>stok(i)<=0).length;
+view.innerHTML=`<div class="row">${filter()}</div><div class="stats">${[['Total barang/alat',pilih().length],['Gudang',G.length],['Barang habis',habis],['Surat jalan',T.filter(sjAda).length]].map(([a,b])=>`<div class="box">${a}<b>${b}</b></div>`).join('')}</div>
+<div class="box"><h2>Sisa per barang/alat</h2>${[...new Set(pilih().map(([b])=>b[2]))].map(k=>`<h2 style="margin-top:14px">${k}</h2>${table(['Nama','Letak','Sisa','Status'],pilih().filter(([b])=>b[2]===k).map(([b,i])=>[b[1],esc(b[5]),`${stok(i)} ${b[3]}`,stok(i)>0?'Tersedia':'<span class="bad">Habis</span>']))}`).join('')||'Belum ada barang di gudang ini.'}</div><div class="box"><h2>Riwayat terbaru</h2>${riwayat()}</div>`;
+}else if(tab==='Barang/Alat'){
+view.innerHTML=`<form class="box" id="fb"><h2>Input barang/alat</h2><div class="row"><label>Kode<input name="kode" required></label><label>Nama barang/alat<input name="nama" required></label><label>Kategori<input name="kat" required></label><label>Satuan<input name="sat" placeholder="pcs, unit, roll" required></label><label>Letak gudang<select name="gudang">${opt(G)}</select></label><label>Stok awal<input name="awal" type="number" min="0" step="1" required></label><label>Tanggal<input name="tgl" type="date" value="${hari()}" required></label></div><button class="pri">Simpan barang</button></form><div class="box"><input id="cari" style="width:100%" placeholder="Cari kode, nama, atau kategori" aria-label="Cari" value="${esc(q)}"><div id="list">${daftar()}</div></div>`;
+}else if(tab==='Keluar Masuk'){
+baris=1;
+view.innerHTML=`<form class="box" id="ft"><h2>Transaksi baru</h2><div class="row"><label>Tanggal<input name="tgl" type="date" value="${hari()}" required></label><label>Jenis<select name="jenis" id="jenis">${opt(['Masuk','Keluar'])}</select></label></div><div id="items">${item(1)}</div><button type="button" id="plus">Tambah baris barang</button><div class="row" style="margin-top:12px"><label>No. surat jalan (opsional)<input name="sj"></label></div><button class="pri">Simpan transaksi</button></form><div class="box"><h2>Riwayat</h2>${riwayat()}</div>`;
+}else if(tab==='Laporan'){
+const ada=B.map((b,i)=>[b,i]).filter(([b])=>!b[7]);
+view.innerHTML=`<div class="box"><h2>Export laporan Excel</h2><div class="row"><label>Isi laporan<select id="rj"><option value="">Semua (stok, masuk, keluar)</option><option value="Stok">Rekap stok saja</option><option value="KM">Barang masuk dan keluar</option><option value="Masuk">Barang masuk saja</option><option value="Keluar">Barang keluar saja</option></select></label><label>Kategori<select id="rk"><option value="">Semua</option>${opt([...new Set(ada.map(([b])=>b[2]))])}</select></label><label>Gudang<select id="rg"><option value="">Semua</option>${opt(G)}</select></label><label>Item<select id="ri"><option value="">Semua</option>${ada.map(([b,i])=>`<option value="${i}">${b[0]} - ${b[1]}</option>`).join('')}</select></label><label>Dari tanggal<input id="dari" type="date"></label><label>Sampai tanggal<input id="sampai" type="date"></label></div><button id="xl" class="pri">Unduh Excel</button></div>`;
+}else if(tab==='Log Aktivitas'){
+view.innerHTML=`<div class="box"><h2>Log aktivitas</h2>${LOG.length?table(['Waktu','Aktivitas'],LOG.map(([w,t])=>[esc(w),esc(t)])):'Belum ada aktivitas.'}</div>`;
+}else view.innerHTML=`<div class="box"><h2>Daftar gudang</h2>${table(['Gudang (bisa diubah)','Jumlah barang','Aksi'],G.map((g,i)=>[`<input class="gn" data-i="${i}" value="${g}" aria-label="Nama gudang">`,B.filter(b=>!b[7]&&b[5]===g).length,`<button data-h="g${i}">${yakin==='g'+i?'Yakin hapus?':'Hapus'}</button>`]))}<form id="fg" class="row" style="margin-top:12px"><input name="nama" placeholder="Nama gudang baru" aria-label="Nama gudang" required><button class="pri">Tambah gudang</button></form></div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.eb){eb=+b.dataset.eb;yakin='';render();scrollTo(0,0)}
+if(b.dataset.et){et=+b.dataset.et;yakin='';render();scrollTo(0,0)}
+if(b.dataset.h)hapus(b.dataset.h);
+if(b.id==='xl')excel();
+if(b.id==='batal'){eb=et=null;render()}
+if(b.dataset.tab){eb=et=null;yakin='';tab=b.dataset.tab;msg.textContent='';render()}
+if(b.id==='plus')items.insertAdjacentHTML('beforeend',item(++baris))});
+document.addEventListener('change',e=>{if(e.target.id==='gd'){gd=e.target.value;render()}
+if(e.target.className==='gn'){const i=+e.target.dataset.i,lama=G[i],n=e.target.value.replace(/[&<>"]/g,'').trim();if(!n||G.includes(n)){render();return}G[i]=n;B.forEach(b=>{if(b[5]===lama)b[5]=n});log('Ubah gudang: '+lama+' menjadi '+n);render()}
+if(e.target.className==='letak'){B[e.target.dataset.i][5]=e.target.value;log('Pindah letak: '+B[e.target.dataset.i][1]+' ke '+e.target.value);render();msg.textContent='Letak barang diperbarui.'}});
+document.addEventListener('input',e=>{if(e.target.id==='cari'){q=e.target.value.toLowerCase();list.innerHTML=daftar()}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));
+if(e.target.id==='fb'){for(const k in f)f[k]=f[k].replace(/[&<>"]/g,'').trim();
+if(!f.gudang)return msg.textContent='Tambahkan gudang dulu di menu Gudang.';
+if(!f.kode||!f.nama||!f.kat||!f.sat)return msg.textContent='Lengkapi semua isian.';
+if(B.some((b,i)=>!b[7]&&i!==eb&&b[0].toLowerCase()===f.kode.toLowerCase()))return msg.textContent='Kode barang sudah dipakai.';
+if(eb!==null){const b=B[eb];[f.kode,f.nama,f.kat.toUpperCase(),f.sat].forEach((v,n)=>b[n]=v);b[5]=f.gudang;b[6]=f.tgl;T.forEach(t=>{if(t.awal===eb)t.tgl=f.tgl});log('Edit barang: '+b[0]+' '+b[1]+', gudang '+b[5]+', tanggal '+b[6]);eb=null;render();return msg.textContent='Perubahan disimpan.'}
+B.push([f.kode,f.nama,f.kat.toUpperCase(),f.sat,'',f.gudang]);if(+f.awal>0)add(f.tgl,'Masuk','',[[B.length-1,+f.awal]]);B[B.length-1][6]=f.tgl;if(+f.awal>0)T[T.length-1].awal=B.length-1;log('Tambah barang: '+f.nama+', stok awal '+f.awal+' '+f.sat);q='';render();return msg.textContent='Barang ditambahkan.'}
+if(f.nama!==undefined){const n=f.nama.trim().replace(/[&<>"]/g,'');if(!n||G.includes(n))return msg.textContent='Nama gudang kosong atau sudah ada.';G.push(n);log('Tambah gudang: '+n);msg.textContent='Gudang ditambahkan.';return render()}
+const jml={};for(const r of items.querySelectorAll('.item')){const i=+r.querySelector('.b').value;jml[i]=(jml[i]||0)+ +r.querySelector('.n').value}
+const data=Object.entries(jml).map(([i,n])=>[+i,n]);
+if(et!==null){const lama=T[et];T[et]={...lama,tgl:f.tgl,jenis:f.jenis,sj:f.sj.trim(),items:data};if(minus()){T[et]=lama;return msg.textContent='Stok tidak cukup untuk perubahan ini.'}log('Edit transaksi: '+rinci(lama)+' menjadi '+rinci(T[et]));et=null;render();return msg.textContent='Perubahan disimpan.'}
+if(f.jenis==='Keluar')for(const[i,n]of Object.entries(jml))if(n>stok(+i))return msg.textContent=`Stok ${B[i][1]} hanya ${stok(+i)}.`;
+add(f.tgl,f.jenis,f.sj.trim(),Object.entries(jml).map(([i,n])=>[+i,n]));log('Transaksi: '+rinci(T[T.length-1]));render();msg.textContent='Transaksi disimpan.'});
+login.addEventListener('submit',async e=>{e.preventDefault();e.stopPropagation();msg.textContent='Memeriksa...';
+try{const h=await api({aksi:'login',user:login.elements.u.value,sandi:login.elements.p.value});sesi(h.token,h.user);login.reset();msg.textContent='';muat()}catch(x){msg.textContent=x.message}});
+keluar.onclick=()=>{sesi('','');asli='';muatkan('{}');eb=et=null;tab='Dashboard';view.innerHTML='';msg.textContent=''};
+tampil();if(token)muat();
+</script></body></html>
